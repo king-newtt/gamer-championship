@@ -100,6 +100,10 @@ addEventListener('hashchange',show);show();
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeckRWXgP50DaAazuno6QMYSlOUrCWkHJO0VE8mwVVChz09cg/viewform?usp=pp_url&entry.95479150=NAME&entry.1263522076=PICKS';
 const msg=document.getElementById('msg');
 if(FORM)msg.textContent='';
+function lock(cls){const all=[...document.querySelectorAll(cls)];
+const update=()=>all.forEach(sel=>[...sel.querySelectorAll('option')].forEach(o=>o.disabled=!!o.value&&all.some(x=>x!==sel&&x.value===o.value)));
+all.forEach(x=>x.addEventListener('change',update));update();}
+lock('.pt');lock('.pp');
 document.getElementById('pred').addEventListener('submit',e=>{
 e.preventDefault();
 const who=document.getElementById('who').value.trim();
@@ -112,7 +116,7 @@ const u=new URL(FORM),data=new URLSearchParams();
 u.searchParams.forEach((v,k)=>{if(k.startsWith('entry.'))data.set(k,v==='NAME'?who:text);});
 const btn=e.target.querySelector('button');btn.disabled=true;msg.textContent='Sending…';
 fetch(u.origin+u.pathname.replace(/viewform$/,'formResponse'),{method:'POST',mode:'no-cors',body:data})
-.then(()=>{msg.textContent='Prediction sent. Good luck!';})
+.then(()=>{btn.disabled=false;msg.textContent='Prediction sent. Good luck!';})
 .catch(()=>{btn.disabled=false;msg.textContent='Couldn’t send. Check your connection and try again.';});
 });
 </script>
